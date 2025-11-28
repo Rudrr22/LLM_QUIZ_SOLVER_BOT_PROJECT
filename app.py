@@ -3,6 +3,8 @@
 import os
 import time
 from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, HttpUrl
 from dotenv import load_dotenv
 
@@ -26,6 +28,10 @@ class QuizRequest(BaseModel):
 # ------------------- Create FastAPI App --------------------
 
 app = FastAPI()
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc):
+    return JSONResponse(status_code=400, content={"detail": "Invalid JSON or schema"})
 
 
 # -------------------- POST /quiz Endpoint -------------------
