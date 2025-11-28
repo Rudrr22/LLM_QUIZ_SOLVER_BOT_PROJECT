@@ -92,6 +92,19 @@ def parse_quiz_text(text: str):
             "column_name": column
         }
 
+    # Detect chart task (must be checked before CSV to avoid misclassification)
+    if "chart" in text.lower() or "plot" in text.lower():
+        csv_url = extract_csv_url(text)
+        if csv_url:
+            return {
+                "type": "chart_task",
+                "file_url": csv_url,
+                "submit_url": submit_url,
+                "x_column": None,
+                "y_column": None,
+                "chart_type": "bar"
+            }
+
     # Try CSV case
     csv_url = extract_csv_url(text)
     if csv_url:
@@ -101,18 +114,6 @@ def parse_quiz_text(text: str):
             "submit_url": submit_url,
             "operation": operation,
             "column_name": column
-        }
-    
-        # Detect chart task
-    if "chart" in text.lower() or "plot" in text.lower():
-        csv_url = extract_csv_url(text)
-        return {
-            "type": "chart_task",
-            "file_url": csv_url,
-            "submit_url": submit_url,
-            "x_column": "year",   # placeholder
-            "y_column": "value",  # placeholder
-            "chart_type": "bar"
         }
 
 
